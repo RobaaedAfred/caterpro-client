@@ -3,14 +3,18 @@ import { Menu as Burger, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useUser } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { Brand } from "./brand";
+import { Notifications } from "./notifications";
 import { Button } from "./ui/button";
+import { UserMenu } from "./user-menu";
 
 const links = [["/", "Home"], ["/packages", "Catering Services"], ["/about", "About Us"], ["/contact", "Contact"]];
 
 export function Navbar() {
   const pathname = usePathname();
+  const { user, loading } = useUser();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
 
@@ -22,6 +26,7 @@ export function Navbar() {
           {text}
         </Link>
       ))}
+      {user && <Link href="/dashboard" className="rounded-box px-3 py-2 text-sm font-semibold hover:bg-leaf/10">Dashboard</Link>}
     </>
   );
 
@@ -31,10 +36,14 @@ export function Navbar() {
         <Brand />
         <nav className="hidden items-center gap-1 md:flex">{nav}</nav>
         <div className="flex items-center gap-2">
-          <>
-            <Button asChild variant="ghost" size="sm"><Link href="/login">Log in</Link></Button>
-            <Button asChild size="sm"><Link href="/register">Register</Link></Button>
-          </>
+          {loading ? <span className="size-9 animate-pulse rounded-full bg-line" /> : user ? (
+            <><Notifications /><UserMenu user={user} /></>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm"><Link href="/login">Log in</Link></Button>
+              <Button asChild size="sm"><Link href="/register">Register</Link></Button>
+            </>
+          )}
           <button className="rounded-box p-2 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Toggle navigation">
             {open ? <X /> : <Burger />}
           </button>
