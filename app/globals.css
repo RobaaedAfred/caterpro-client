@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --color-leaf: #1f4d36;
+  --color-leaf-dark: #143526;
+  --color-deg: #b3261e;
+  --color-marigold: #e8a317;
+  --color-rice: #f6f8f4;
+  --color-ink: #17231d;
+  --color-muted: #55665c;
+  --color-line: #dbe2da;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
+  --radius-box: 0.625rem;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-rice text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display font-bold tracking-tight text-balance; }
+  h1 { @apply text-3xl sm:text-4xl; }
+  h2 { @apply text-2xl sm:text-3xl; }
+  h3 { @apply text-lg; }
+  :focus-visible { outline: 2px solid var(--color-marigold); outline-offset: 2px; }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+/* The red cloth tied around a biryani deg, with its white stitching. Used once per page. */
+.deg-band {
+  height: 14px;
+  background:
+    repeating-linear-gradient(90deg, #fff 0 9px, transparent 9px 18px) center / 100% 2px no-repeat,
+    var(--color-deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
