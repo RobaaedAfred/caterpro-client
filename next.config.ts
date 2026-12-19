@@ -1,21 +1,12 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
-  cacheComponents: true,
-  partialPrefetching: true,
-  reactCompiler: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+const apiUrl = (process.env.API_URL ?? "http://localhost:5000").replace(/\/$/, "");
+
+const config: NextConfig = {
+  // Proxying keeps the API and auth cookies on the site's own origin: no CORS, no third-party cookies.
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
   },
 };
 
-export default nextConfig;
+export default config;
