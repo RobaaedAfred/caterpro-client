@@ -3,3 +3,4 @@ import { twMerge } from "tailwind-merge";
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 export const taka = (amount: number) => `৳${amount.toLocaleString("en-IN")}`;
+export const label = (value: string) => value.replace("_", " ").replace(/^./, (c) => c.toUpperCase());

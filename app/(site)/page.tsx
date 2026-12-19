@@ -1,10 +1,14 @@
 "use client";
-import { BadgeCheck, CalendarCheck, ClipboardList, CreditCard, PartyPopper, Search, SlidersHorizontal, Tags } from "lucide-react";
+import { BadgeCheck, CalendarCheck, ClipboardList, CreditCard, PartyPopper, Search, SlidersHorizontal, Star, Tags } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { PackageCard } from "@/components/package-card";
 import { Photo } from "@/components/photo";
+import { CardsSkeleton, Empty, ErrorState } from "@/components/states";
 import { Button } from "@/components/ui/button";
+import { useApi } from "@/lib/api";
+import type { Category, Pkg, Review } from "@/lib/types";
 import { taka } from "@/lib/utils";
 
 const HERO = "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1400&q=80";
@@ -51,6 +55,10 @@ const benefits = [
 ] as const;
 
 export default function Home() {
+  const featured = useApi<Pkg[]>("/packages/featured", false);
+  const categories = useApi<Category[]>("/categories", false);
+  const reviews = useApi<Review[]>("/testimonials", false);
+
   return (
     <>
       <section className="bg-leaf text-white">
@@ -72,6 +80,16 @@ export default function Home() {
       <div className="deg-band" />
 
       <div className="mx-auto grid max-w-6xl gap-20 px-4 py-16">
+        <section aria-labelledby="featured">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <h2 id="featured">Featured catering packages</h2>
+            <Button asChild variant="outline"><Link href="/packages">View all packages</Link></Button>
+          </div>
+          {featured.loading ? <CardsSkeleton /> : featured.error ? <ErrorState message={featured.error} retry={featured.reload} home={false} />
+            : featured.data?.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.data.map((p) => <PackageCard key={p._id} pkg={p} />)}</div>
+            : <Empty title="No packages published yet">Caterers are still setting up their menus.</Empty>}
+        </section>
+
         <section aria-labelledby="how">
           <h2 id="how">How CaterPro works</h2>
           <ol className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -85,6 +103,26 @@ export default function Home() {
           </ol>
         </section>
 
+        <section aria-labelledby="categories">
+          <h2 id="categories">Popular catering categories</h2>
+          {categories.loading ? <div className="mt-6"><CardsSkeleton /></div> : categories.error ? <div className="mt-6"><ErrorState message={categories.error} retry={categories.reload} home={false} /></div>
+            : !categories.data?.length ? <div className="mt-6"><Empty title="Categories are coming soon" /></div> : (
+            <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {categories.data.map((c) => (
+                <li key={c._id}>
+                  <Link href={`/packages?category=${c._id}`} className="flex h-full flex-col overflow-hidden rounded-box border border-line bg-white hover:border-leaf">
+                    <Photo src={c.image} alt="" className="aspect-square w-full" />
+                    <span className="block p-3">
+                      <span className="block font-display font-bold">{c.name}</span>
+                      <span className="mt-1 block text-sm text-muted">{c.description}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
         <section aria-labelledby="why" className="grid gap-8 lg:grid-cols-[1fr_2fr]">
           <h2 id="why">Why choose CaterPro?</h2>
           <ul className="divide-y divide-line border-y border-line">
@@ -96,6 +134,21 @@ export default function Home() {
             ))}
           </ul>
         </section>
+
+        {!!reviews.data?.length && (
+          <section aria-labelledby="reviews">
+            <h2 id="reviews">What customers say</h2>
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
+              {reviews.data.map((r) => (
+                <figure key={r._id} className="rounded-box border border-line bg-white p-5">
+                  <p className="flex text-marigold" aria-label={`${r.rating} out of 5`}>{Array.from({ length: r.rating }, (_, i) => <Star key={i} className="size-4 fill-current" />)}</p>
+                  <blockquote className="mt-3">{r.comment}</blockquote>
+                  <figcaption className="mt-3 text-sm font-semibold">{r.customerName}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="flex flex-wrap items-center justify-between gap-6 rounded-box bg-marigold p-8">
           <div>
