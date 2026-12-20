@@ -1,10 +1,24 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { Booking, Role } from "@/lib/types";
-import { formatDate, taka } from "@/lib/utils";
+import type { Booking, Role, Stats as Data } from "@/lib/types";
+import { formatDate, label, taka } from "@/lib/utils";
 import { Badge } from "../states";
 import { Button } from "../ui/button";
 import { DataTable, Panel } from "./kit";
+
+const Bars = dynamic(() => import("./charts"), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-box bg-line/70" /> });
+
+export function Charts({ data }: { data: Data }) {
+  return (
+    <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <Bars title="Monthly revenue" data={data.monthlyRevenue} x="month" y="revenue" money />
+      <Bars title="Bookings by status" data={data.statusDistribution.map((s) => ({ ...s, status: label(s.status) }))} x="status" y="count" />
+      <Bars title="Most popular packages" data={data.popularPackages} x="name" y="bookings" />
+      {data.perManager && <Bars title="Bookings per caterer" data={data.perManager} x="name" y="bookings" />}
+    </div>
+  );
+}
 
 export function Recent({ rows, role }: { rows: Booking[]; role: Role }) {
   return (
