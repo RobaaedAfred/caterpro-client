@@ -16,7 +16,7 @@ export function Assistant() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [messages, busy, open]);
+useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages, busy, open]);
 
   async function send(content: string) {
     if (!content.trim() || busy) return;
