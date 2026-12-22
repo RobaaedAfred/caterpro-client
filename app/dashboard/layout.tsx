@@ -7,6 +7,7 @@ import { Brand } from "@/components/brand";
 import { Notifications } from "@/components/notifications";
 import { Photo } from "@/components/photo";
 import { Spinner } from "@/components/states";
+import { Menu, MenuItem } from "@/components/ui/overlay";
 import { useLogout } from "@/components/user-menu";
 import { useUser } from "@/lib/auth-client";
 import { cn, label } from "@/lib/utils";
@@ -27,7 +28,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const section = pathname.split("/")[2];
   const allowed = !section || section === role;
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { setOpen(false); }, [pathname]);
   // Wait for the session before redirecting, so a refresh never bounces a signed-in user.
   useEffect(() => {
     if (loading) return;
@@ -66,8 +67,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <p className="font-display font-bold">{label(role)} dashboard</p>
           <div className="ml-auto flex items-center gap-3">
             <Notifications />
-            <Photo src={user.image} alt="" className="size-9 overflow-hidden rounded-full" />
-            <div className="hidden text-sm leading-tight sm:block"><p className="font-semibold">{user.name}</p><p className="text-muted">{user.email}</p></div>
+            <Menu
+              trigger={
+                <button aria-label="Account menu" className="flex items-center gap-2 rounded-box p-1 text-left hover:bg-leaf/10">
+                  <Photo src={user.image} alt="" className="size-9 overflow-hidden rounded-full" />
+                  <span className="hidden text-sm leading-tight sm:block">
+                    <span className="block font-semibold">{user.name}</span>
+                    <span className="block text-muted">{user.email}</span>
+                  </span>
+                </button>
+              }
+            >
+              <MenuItem><Link href="/">Home page</Link></MenuItem>
+              {role !== "admin" && <MenuItem><Link href={`${base}/profile`}>Profile</Link></MenuItem>}
+              <MenuItem onSelect={logout}>Log out</MenuItem>
+            </Menu>
           </div>
         </header>
         <main className="p-4 sm:p-6">{children}</main>
