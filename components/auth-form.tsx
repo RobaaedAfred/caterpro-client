@@ -21,7 +21,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const params = useSearchParams();
   const requested = params.get("next");
   // Only same-site paths, to avoid open redirects.
-  const next = requested?.startsWith("/") && !requested.startsWith("//") && !requested.startsWith("/\\") ? requested : "/dashboard";
+const next = requested?.startsWith("/") && !requested.startsWith("//") && !requested.startsWith("/\\") ? requested : "/";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(params.get("error") ? "Google sign-in did not finish. Try again." : "");
   const register = mode === "register";
